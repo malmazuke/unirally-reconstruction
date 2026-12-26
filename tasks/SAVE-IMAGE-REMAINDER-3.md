@@ -2,8 +2,15 @@
 
 ## Assignment
 
-- Status: **queued** 13 November 2026 by [SAVE-IMAGE-REMAINDER-2](SAVE-IMAGE-REMAINDER-2.md)
-  ([R-0119](../docs/research/R-0119-save-image-remainder-2.md), items 4 and 5). Not claimed.
+- Status: **claimed** 26 December 2026 21:21 UTC on main `487c6437`, on the user's instruction
+  ("Start it"). Queued 13 November 2026 by [SAVE-IMAGE-REMAINDER-2](SAVE-IMAGE-REMAINDER-2.md)
+  ([R-0119](../docs/research/R-0119-save-image-remainder-2.md), items 4 and 5). Claude Code desktop
+  app, Claude Opus 5.6 (`claude-opus-5-6`): the primary captures, implements and integrates; a fresh
+  subagent reviews. Run under [D-0013](../docs/decisions/D-0013-task-time-and-disk-budget.md).
+  Usage at the claim: 5-hour 4%, weekly 1%.
+- Branch `task/save-image-remainder-3` in `.worktrees/save-image-remainder-3`; evidence in main
+  `local/evidence/save-image-remainder-3/`.
+- Task provider: Anthropic.
 - Milestone: M4. Review tier: **1**. It would change when a race and a menu loop start, and a
   record a later boot reads. It also needs a decision record.
 
