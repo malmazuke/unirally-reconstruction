@@ -2,7 +2,7 @@
 
 ## Assignment
 
-- Status: **claimed** 26 December 2026 21:21 UTC on main `487c6437`, on the user's instruction
+- Status: **in review**, claimed 26 December 2026 21:21 UTC on main `487c6437`, on the user's instruction
   ("Start it"). Queued 13 November 2026 by [SAVE-IMAGE-REMAINDER-2](SAVE-IMAGE-REMAINDER-2.md)
   ([R-0119](../docs/research/R-0119-save-image-remainder-2.md), items 4 and 5). Claude Code desktop
   app, Claude Opus 5.6 (`claude-opus-5-6`): the primary captures, implements and integrates; a fresh
@@ -55,6 +55,38 @@ Evidence and tools: main `local/evidence/save-image-remainder-2/` (`audio_starts
 Outcome: the race start and the continue screen's frame equal to the original's on the corpus by a
 native model, or a recorded decision why not.
 
+## Results
+
+[R-0120](../docs/research/R-0120-first-race-start.md) holds the findings, and
+[D-0010's amendment](../docs/decisions/D-0010-frame-anchored-sound-commands.md) the decision.
+
+- **Item 1: fixed for the first race after power-on.**
+  - Its start follows native's sound model, in `front_end_runner` and in the app with sound.
+  - All 527 track_reference runs start on the capture's frame (484 before).
+  - The original was captured on 498 other timings of 23 routes (2P, VS, league and an OPTIONS visit
+    among them): 488 equal, 412 by the table.
+  - The tail was measured on 11 tracks. The rule holds on all 498 with the original's session end.
+  - Later races keep the table: right on 157 of 160, the model on 153.
+- **Item 1, `--no-audio`: left on the table.** The app then waits no loading frames, so there is no
+  power-on timeline to be a frame off. This narrows the task's text.
+- **Item 2: explained, not reproduced (recorded decision).** The podium's score restart waits for
+  the next pass of the CPU's sound queue when the driver answers about 1,300 clocks later, and the
+  timer grid it sets moves the next session's end. Native's podium sessions end 12,000-56,000 clocks
+  off, so the outcome cannot follow from the model.
+- **Found:** the app stops when a 2P or VS race starts on most race tracks, on main too. Queued as
+  [APP-SPLIT-RACE-REDRAW](APP-SPLIT-RACE-REDRAW.md).
+
+## Checks
+
+- `ctest` on lab-debug: 41 of 41. clang-tidy: no finding in the changed `src/core` files. GCC 13.3
+  with CI's warnings, plain and sanitized: the changed sources compile (`gcc.out` lists them).
+- `check_first_starts.sh`, `check_app_starts.sh`: PASS. SAVE-IMAGE-REMAINDER-2's `check_image.sh`:
+  PASS, unchanged (its runs are given the captures' starts).
+- SAVE-IMAGE-REMAINDER's `check_race_starts.sh` pins the table's 43 misses, so it now fails by
+  design. `check_first_starts.sh` replaces it.
+
 ## Handoff
 
-Not started.
+- Evidence and tools: main `local/evidence/save-image-remainder-3/`; the pre-merge steps are in its
+  `checks.list`.
+- Left: review, gates, PR, merge.

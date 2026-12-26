@@ -81,6 +81,14 @@ struct TitleMenuAudioState {
     std::uint32_t cued_frame = 0;            // the last frame cue_frame completed
     std::array<bool, 2> rotation_sounding{}; // the race's `$1003`/`$1005` sound latches
 };
+// The CPU clocks of a PAL frame, and of the first vertical blank after power-on: frame 1's start.
+constexpr std::uint64_t title_menu_audio_frame_clocks = 425568,
+                        title_menu_audio_first_frame = 306900;
+// The frame a CPU clock falls in (from frame 1's start on).
+constexpr std::uint32_t title_menu_audio_frame(std::uint64_t cpu_ticks) {
+    return static_cast<std::uint32_t>(
+        (cpu_ticks - title_menu_audio_first_frame) / title_menu_audio_frame_clocks + 1);
+}
 // Semantic call boundaries own all continuation state. Controller words are
 // external future input; identified content stays immutable outside the state.
 class NativeTitleMenuAudio {
@@ -88,6 +96,9 @@ public:
     NativeTitleMenuAudio(const TitleMenuAudioContent& content, AudioControllerSource& controllers,
                          AudioEngineEventSink* events = nullptr);
     void set_pcm_sink(AudioPcmSink* sink) { engine_.set_pcm_sink(sink); }
+    // Before initialize_title: follow the CPU and the sound driver without making any sound, for
+    // a caller that wants their timing only.
+    void skip_sample_output() { engine_.skip_sample_output(); }
     // Before initialize_title: the cartridge RAM power-on finds (a save file, SAVE-FILES), so the
     // boot's signature check (`$80:8C4E`) keeps it and skips the defaults' work.
     void insert_cartridge(std::span<const std::uint8_t, 8192> image);
@@ -145,6 +156,8 @@ private:
     std::array<std::uint8_t, 8192> cartridge_;
 };
 TitleMenuAudioContent title_menu_audio_content(const ClassicContentPack& pack);
+// The pack has the sound of the title, the menus (from v31) and the races (from v32).
+bool has_race_sound(const ClassicContentPack& pack);
 std::vector<std::uint8_t> serialize_title_menu_audio(const TitleMenuAudioState& state);
 TitleMenuAudioState deserialize_title_menu_audio(std::span<const std::uint8_t> bytes);
 } // namespace unirally

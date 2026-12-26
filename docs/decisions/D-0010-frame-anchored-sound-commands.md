@@ -61,6 +61,31 @@ driver a frame wait earlier or later than in the original (the ending's start in
 six frames early). The game's frames do not depend on the audio, so the front end keeps the
 table; the laboratory takes a race's start from its capture where they differ.
 
+## Amendment (R-0120): the first race follows the sound model
+
+27 December 2026, SAVE-IMAGE-REMAINDER-3 (Claude Opus 5.6). "The front end keeps the table" above
+no longer holds for one race.
+
+**The first race after power-on starts when native's sound model says its session ends**, when that
+session is the first one after the title's. Every later race keeps R-0077's (track, song) table.
+
+- **Why this one.** Up to that session the model runs only exact scenes (the title, the main menu)
+  and anchored commands that do not end a session. On 498 captured timings of 23 routes, the start is
+  the original's on 488, against 412 for the table; on the corpus it is right on all 527 runs, against
+  484. No fixed table can do it: moving the same menu presses by a frame moves the session's end by up
+  to a whole timer period, about 71,000-87,000 clocks.
+- **Why no other.** After a race the driver's phase carries the anchors' error. On 160 later races
+  the table is right on 157 and the model on 153.
+- **The league's continue screen stays as it is.** Its frame depends on a command meeting a queue
+  pass to within about 1,300 clocks, and the model's podium sessions end 12,000-56,000 clocks off.
+- **The app without sound (`--no-audio`) keeps the table.** It waits no loading frames, so it has no
+  power-on timeline to be a frame off.
+- The model runs native code only. Nothing of the original executes, and no captured timing is an
+  input: the one new constant is the race setup's length after the session (5,554 clocks).
+
+Ten of the 498 timings still start a frame off: the request's anchor is up to a few thousand clocks
+from the original's, and on four of the ten that moves the session's end by a whole timer period.
+
 ## Alternatives rejected
 
 - **Cost shadow of every scene** (the AUDIO-TITLE-MENU method): exact, but roughly a second

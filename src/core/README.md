@@ -116,6 +116,7 @@ the public interface; `front_end_screens.hpp` is internal to the front end.
 | `hunter_ending.cpp` | HUNTER's gold ending (HUNTER-ENDING): the newspaper pages and their HDMA reveal, the waits, the credits and the soft reset |
 | `wipe_ram.cpp` | The main menu's WIPE RAM code (R-0092): the WIPE RAM and MAIN MENU menu, the warning, the cartridge RAM's reset or its cancel, their messages and the waits for a press |
 | `credits_name.cpp` | The rider-name cheats each race's setup tests (R-0094): "credits" shows the programmers' picture in place of the race, which ends as a restart; "faedine" gives three races HUNTER's tag effects and tier on any track; both become "mike" |
+| `first_race_start.cpp` | When the first race after power-on starts (R-0120): the frame its sound session ends in, from a silent replay of the front end's frames through the sound model |
 | `front_end_runner.cpp` | The laboratory runner: the state by frame and pictures, for comparison with captures; the native race between the menus |
 
 ## Track sampling

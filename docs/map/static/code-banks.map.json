@@ -306,6 +306,7 @@
    ],
    "native": [
     "src/core/audio_cpu_interrupt.cpp:save_interrupt_caller",
+    "src/core/first_race_start.cpp:race_setup_tail",
     "src/core/name_check.cpp:nmi_clocks"
    ],
    "observed_entries": {},
@@ -17529,6 +17530,7 @@
     "NMX"
    ],
    "native": [
+    "src/core/first_race_start.cpp:race_setup_tail",
     "src/core/presentation.hpp:ClassicRacePresentationContent::window_transition_member",
     "src/core/presentation.hpp:classic_window_transition_member",
     "src/core/race_setup.cpp:classic_race_scenario",

@@ -763,6 +763,9 @@ struct FrontEndState {
     // The song counter value the race now loading or last loaded plays (`race_song_resource`):
     // the records' counter after its increment on the race's start (R-0077).
     std::uint8_t race_song{};
+    // How many frames later than the measured table the race now loading starts: the first race
+    // after power-on follows the sound model instead (`first_race_start.hpp`), any other is 0.
+    std::int32_t race_start_shift{};
     // For 1P, once NOW PLAYING's Race has faded out: the race is `tour_menu.track` for
     // `rider_menu.rider` against `now_playing.opponent`.
     FrontEndMode mode{};
@@ -813,6 +816,9 @@ std::uint32_t race_sound_load_offset(ClassicRaceTrack track);
 std::uint32_t race_sound_upload_frames(ClassicRaceTrack track, std::uint8_t song_counter);
 // The race's load cues' timing for the audio side (`race_sound::loading`).
 RaceSoundLoadTiming race_sound_load_timing(ClassicRaceTrack track, std::uint8_t song_counter);
+// The race now loading's: a shifted start (`race_start_shift`) lengthens the upload, and leaves
+// its request where it is.
+RaceSoundLoadTiming race_sound_load_timing(const FrontEndState& state);
 // On a race's start: the records' song counter advances and names the race's song ($83:CA08).
 void choose_race_song(FrontEndState& state);
 

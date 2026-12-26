@@ -140,6 +140,10 @@ void load_graphics(const ClassicContentPack& pack, std::array<AudioCpuGraphicsAs
     }
 }
 } // namespace
+bool has_race_sound(const ClassicContentPack& pack) {
+    return !pack.optional_entry("audio.hunter-graphics-work-directory").empty()
+        && !pack.optional_entry("audio.race-tables").empty();
+}
 TitleMenuAudioContent title_menu_audio_content(const ClassicContentPack& pack) {
     TitleMenuAudioContent out;
     out.identity = pack.extraction_identity();

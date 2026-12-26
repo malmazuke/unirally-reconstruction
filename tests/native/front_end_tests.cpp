@@ -4,6 +4,7 @@
 // synthetic content (no ROM). The captures' frame-by-frame agreement
 // is the laboratory's.
 #include "cartridge_ram.hpp"
+#include "first_race_start.hpp"
 #include "front_end.hpp"
 #include "front_end_screens.hpp"
 #include "menu_overruns.hpp"
@@ -552,6 +553,60 @@ void new_local_run_loading_tests() {
   state.tour_menu.track = 5;
   require(unirally::race_loading_frames(state) == 0);
   require(unirally::race_initialization_frame(state) == 0);
+}
+
+// R-0120: the first race after power-on starts when the sound model says; its
+// request stays put.
+void first_race_start_tests() {
+  auto state = unirally::start_front_end();
+  state.mode = unirally::FrontEndMode::one_player;
+  state.tour_menu.track = 41;
+  state.race_song = 1;
+  state.frame = 1000;
+  const auto measured = unirally::race_loading_frames(state);
+  const auto initialization = unirally::race_initialization_frame(state);
+  const auto timing = unirally::race_sound_load_timing(state);
+  require(measured != 0 && timing.upload_frames != 0);
+  for (const std::int32_t shift : {-1, 1}) {
+    state.race_start_shift = shift;
+    const auto moved = static_cast<std::uint32_t>(shift);
+    require(unirally::race_loading_frames(state) == measured + moved);
+    require(unirally::race_initialization_frame(state) ==
+            initialization + moved);
+    // The request, `upload_frames` before the start, does not move.
+    require(unirally::race_sound_load_timing(state).upload_frames ==
+            timing.upload_frames + moved);
+  }
+  unirally::choose_race_song(
+      state); // any later race is back on the measured table
+  require(state.race_start_shift == 0);
+
+  // c175's original session (R-0119): its polls end in frame 1390, 2,256 clocks
+  // before the frame does. The setup after them runs into 1391, so the race's
+  // first update is 1392.
+  const auto next_frame =
+      unirally::title_menu_audio_first_frame +
+      std::uint64_t{1390} * unirally::title_menu_audio_frame_clocks;
+  require(unirally::title_menu_audio_frame(next_frame) == 1391);
+  require(unirally::race_first_update(next_frame - 2256) == 1392);
+  require(unirally::race_first_update(next_frame - 20000) == 1391);
+
+  unirally::AudioCueList cues;
+  require(unirally::session_load(cues) == nullptr);
+  unirally::AudioCue load{};
+  load.kind = unirally::AudioCueKind::load;
+  load.load = unirally::AudioSessionLoad::race;
+  cues.push_back(load);
+  require(unirally::session_load(cues) != nullptr &&
+          unirally::session_load(cues)->load ==
+              unirally::AudioSessionLoad::race);
+  // Frames with no session, or another session first, have no first race.
+  const unirally::TitleMenuAudioContent no_content;
+  std::vector<unirally::FrontEndSoundFrame> frames(3);
+  require(!unirally::first_race_session_end(no_content, {}, frames));
+  cues[0].load = unirally::AudioSessionLoad::demo;
+  frames[2].cues = cues;
+  require(!unirally::first_race_session_end(no_content, {}, frames));
 }
 
 void rider_menu_tests() {
@@ -2752,6 +2807,7 @@ int main() try {
   snes_screen_tests();
   main_menu_tests();
   new_local_run_loading_tests();
+  first_race_start_tests();
   rider_menu_tests();
   one_player_setup_tests();
   race_result_tests();

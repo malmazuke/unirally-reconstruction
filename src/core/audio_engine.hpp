@@ -60,6 +60,9 @@ public:
     AudioSoundSetId sound_set() const { return active_set_; }
     std::vector<std::int16_t> take_pcm();
     void set_pcm_sink(AudioPcmSink* sink);
+    // The DSP only makes the samples: the driver never reads it back, so without it every clock
+    // stays the same.
+    void skip_sample_output() { sample_output_ = false; }
     AudioEngineState snapshot();
     void restore(const AudioEngineState& state);
     // Laboratory packaging boundary only; product work advances through native accesses.
@@ -81,6 +84,7 @@ public:
 private:
     AudioCpuWorkClock cpu_{this};
     NativeAudioDsp dsp_;
+    bool sample_output_ = true;
     AudioIplHandshake ipl_{*this};
     AudioTimersState ipl_timers_;
     std::array<const AudioSoundSet*, sound_set_count> sets_{};

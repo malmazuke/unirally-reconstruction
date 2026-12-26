@@ -7,7 +7,8 @@ using Clock = AudioCpuWorkClock;
 // A PAL frame is 312 lines of 1,364 master clocks. Frame n's work follows the
 // vertical-blank boundary (line 225) that ends frame n-1, observed at
 // 306,900 + (n - 1) * 425,568 master clocks from power-on (R-0076).
-constexpr std::uint64_t frame_clocks = 425568, first_frame_boundary = 306900;
+constexpr std::uint64_t frame_clocks = title_menu_audio_frame_clocks,
+                        first_frame_boundary = title_menu_audio_first_frame;
 // D-0010 calibration constants, not recovered timing: master clocks after the
 // boundary that starts the frame, the medians of the cold 1P DRAGSTER captures
 // (R-0076): `$80:FADF` entry on setup screens, the race's `$83:CD6E`/`$83:CD9F`

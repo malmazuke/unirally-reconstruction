@@ -1,4 +1,5 @@
 #include "content_pack.hpp"
+#include "first_race_start.hpp"
 #include "frontend.hpp"
 #include "lab_outputs.hpp"
 #include "movement.hpp"
@@ -667,6 +668,11 @@ int main(int argc, char **argv) try {
   // when no race waits its loading), counted in app updates, not front-end
   // frames.
   std::uint32_t race_loading_remaining = 0, race_start_update = 0;
+  // The first race after power-on starts when the sound model says its session
+  // ends (R-0120), which the producer knows long before the measured table's
+  // last loading frames, where the app asks.
+  constexpr std::uint32_t race_start_decision = 5; // loading frames left
+  bool sound_session_loaded = false, first_race_loading = false;
   bool audio_stopped = false;
   auto audio_cue_log = open_output(parsed->audio_cue_log, "--audio-cue-log");
   auto race_timeline = open_output(parsed->race_timeline, "--race-timeline");
@@ -840,6 +846,7 @@ int main(int argc, char **argv) try {
           else {
             race_loading_remaining = loading;
             race_start_update = updates + loading;
+            first_race_loading = !sound_session_loaded;
           }
         }
         if (race_chosen) {
@@ -907,6 +914,18 @@ int main(int argc, char **argv) try {
           input.clear();
         }
       } else if (race_loading_remaining) {
+        if (first_race_loading && sound_session_loaded &&
+            race_loading_remaining == race_start_decision) {
+          first_race_loading = false;
+          if (const auto end = native_audio->first_race_session_end()) {
+            const auto shift =
+                static_cast<std::int32_t>(unirally::race_first_update(*end)) -
+                static_cast<std::int32_t>(race_start_update + 1U);
+            waiting_front_end->shift_race_start(shift);
+            race_loading_remaining += static_cast<std::uint32_t>(shift);
+            race_start_update += static_cast<std::uint32_t>(shift);
+          }
+        }
         --race_loading_remaining;
         race_loading_shown = true;
         const auto loading_track = waiting_front_end->race_track();
@@ -917,7 +936,7 @@ int main(int argc, char **argv) try {
             (race_start_update - updates));
         audio_cues = unirally::race_sound::loading(
             race_start_update - updates,
-            unirally::race_sound_load_timing(loading_track, loading_song),
+            waiting_front_end->race_sound_load_timing(),
             loading_track.index, loading_song);
         // The screen is forced blank while the race loads.
         if (frame_digests)
@@ -1040,6 +1059,8 @@ int main(int argc, char **argv) try {
       if (native_audio) {
         if (audio_cue_log)
           write_audio_cues(audio_cue_log, updates, audio_cues);
+        sound_session_loaded = sound_session_loaded ||
+                               unirally::session_load(audio_cues) != nullptr;
         native_audio->submit_frame(updates, audio_words, std::move(audio_cues),
                                    audio_stopped);
       }

@@ -888,6 +888,11 @@ ClassicRaceScenario local_race_scenario(const FrontEndState& state) {
     return scenario;
 }
 
+// A count of frames moved by a signed shift.
+static std::uint32_t shifted(std::uint32_t frames, std::int32_t shift) {
+    return static_cast<std::uint32_t>(static_cast<std::int64_t>(frames) + shift);
+}
+
 // Nine tours of five tracks: every track the one-player menus reach.
 constexpr std::size_t classic_race_tracks =
     (front_end_screens::hunter + 1U) * front_end_screens::tracks_per_tour;
@@ -963,6 +968,7 @@ std::uint32_t race_loading_frames(ClassicRaceTrack track) {
 void choose_race_song(FrontEndState& state) {
     state.race_song =
         static_cast<std::uint8_t>((state.records.race_song_counter + 1U) % race_song_count);
+    state.race_start_shift = 0;
 }
 
 std::uint32_t race_loading_frames(const FrontEndState& state) {
@@ -975,9 +981,19 @@ std::uint32_t race_loading_frames(const FrontEndState& state) {
     case FrontEndMode::one_player:
     case FrontEndMode::two_player:
     case FrontEndMode::versus:
-    case FrontEndMode::league: return race_loading_frames(track, state.race_song);
+    case FrontEndMode::league: {
+        const auto measured = race_loading_frames(track, state.race_song);
+        return measured ? shifted(measured, state.race_start_shift) : 0;
+    }
     default: return race_loading_frames(track);
     }
+}
+
+RaceSoundLoadTiming race_sound_load_timing(const FrontEndState& state) {
+    auto timing = race_sound_load_timing(ClassicRaceTrack{state.tour_menu.track}, state.race_song);
+    if (timing.upload_frames)
+        timing.upload_frames = shifted(timing.upload_frames, state.race_start_shift);
+    return timing;
 }
 
 std::uint32_t race_initialization_frame(const FrontEndState& state) {
