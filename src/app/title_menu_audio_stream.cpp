@@ -1,4 +1,5 @@
 #include "title_menu_audio_stream.hpp"
+#include "first_race_start.hpp"
 #include <algorithm>
 #include <stdexcept>
 
@@ -29,17 +30,17 @@ void TitleMenuAudioStream::submit_frame(std::uint32_t frame, std::array<std::uin
         if (frame != frames_.size())
             throw std::invalid_argument("audio controller frames must be consecutive");
         // Same physical rocker policy as the original pad and native frontend.
-        for (auto& word : words) {
-            if ((word & 0x0c00) == 0x0c00) word &= 0xf3ff;
-            if ((word & 0x0300) == 0x0300) word &= 0xfcff;
-        }
+        for (auto& word : words) word = rocker_pad_word(word);
         frames_.push_back({words, std::move(cues), stop});
     }
     available_.notify_all();
     check_failure();
 }
 std::uint16_t TitleMenuAudioStream::controller_word(std::uint64_t ticks, unsigned port) {
-    const auto frame = ticks / 425568 + 1;
+    // Past the menus nothing the producer runs looks at the pads, so an upload need not wait for
+    // the frames it spans.
+    if (menus_left_) return 0;
+    const auto frame = ticks / title_menu_audio_frame_clocks + 1;
     std::unique_lock lock(input_mutex_);
     available_.wait(lock, [&] { return stopping_ || frame < frames_.size(); });
     if (stopping_) throw StreamStopped{};
@@ -101,9 +102,8 @@ void TitleMenuAudioStream::run_hunter() {
 // (silence) where the game reports a scene outside the recovered sound domain.
 void TitleMenuAudioStream::run_cued() {
     auto& native = playback_.native();
-    constexpr std::uint64_t frame_clocks = 425568, first_frame_boundary = 306900;
-    auto frame =
-        static_cast<std::uint32_t>((native.cpu_ticks() - first_frame_boundary) / frame_clocks + 1);
+    menus_left_ = true;
+    auto frame = title_menu_audio_frame(native.cpu_ticks());
     for (;; ++frame) {
         FrameInput input;
         {
@@ -122,7 +122,25 @@ void TitleMenuAudioStream::run_cued() {
         }
         native.cue_frame(frame, input.cues);
         ++cued_frames_;
+        if (const auto* load = session_load(input.cues))
+            pass_first_session(load->load == AudioSessionLoad::race
+                                   ? std::optional(native.cpu_ticks())
+                                   : std::nullopt);
     }
+}
+void TitleMenuAudioStream::pass_first_session(std::optional<std::uint64_t> race_end) {
+    {
+        std::lock_guard lock(input_mutex_);
+        if (first_session_passed_) return;
+        first_session_passed_ = true;
+        first_race_session_end_ = race_end;
+    }
+    first_session_.notify_all();
+}
+std::optional<std::uint64_t> TitleMenuAudioStream::first_race_session_end() {
+    std::unique_lock lock(input_mutex_);
+    first_session_.wait(lock, [&] { return first_session_passed_; });
+    return first_race_session_end_;
 }
 void TitleMenuAudioStream::run() {
     try {
@@ -156,5 +174,6 @@ void TitleMenuAudioStream::run() {
         std::lock_guard lock(input_mutex_);
         failure_ = std::current_exception();
     }
+    pass_first_session({}); // whichever way production ended, nobody waits for it
 }
 } // namespace unirally::app

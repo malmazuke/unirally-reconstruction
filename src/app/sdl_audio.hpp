@@ -12,6 +12,10 @@ public:
     ~SdlTitleMenuAudio();
     void submit_frame(std::uint32_t frame, std::array<std::uint16_t, 2> words,
                       AudioCueList cues = {}, bool stop = false);
+    // `TitleMenuAudioStream::first_race_session_end`.
+    std::optional<std::uint64_t> first_race_session_end() {
+        return producer_->first_race_session_end();
+    }
     void report();
     void set_paused(bool paused);
 

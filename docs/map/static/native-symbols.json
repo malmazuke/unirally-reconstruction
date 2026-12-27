@@ -225,6 +225,7 @@
    "address": "$80:8587",
    "native": [
     "src/core/audio_cpu_interrupt.cpp:save_interrupt_caller",
+    "src/core/first_race_start.cpp:race_setup_tail",
     "src/core/name_check.cpp:nmi_clocks"
    ],
    "region": "rom"
@@ -14809,6 +14810,13 @@
    "region": "rom"
   },
   {
+   "address": "$83:CBF2",
+   "native": [
+    "src/core/first_race_start.cpp:race_setup_tail"
+   ],
+   "region": "rom"
+  },
+  {
    "address": "$83:CC05",
    "native": [
     "src/core/presentation.hpp:ClassicRacePresentationContent::window_transition_member",
@@ -21768,6 +21776,12 @@
    "rom": [
     "$80:E2D5",
     "$80:E322"
+   ]
+  },
+  "src/core/first_race_start.cpp:race_setup_tail": {
+   "rom": [
+    "$80:8587",
+    "$83:CBF2"
    ]
   },
   "src/core/flat_contact.cpp:coarse_landing_angle": {
@@ -32020,10 +32034,10 @@
   }
  },
  "totals": {
-  "addresses": 2274,
+  "addresses": 2275,
   "io_addresses": 12,
-  "native_symbols": 1641,
-  "rom_addresses": 1807,
+  "native_symbols": 1642,
+  "rom_addresses": 1808,
   "sram_addresses": 71,
   "wram_addresses": 384
  }

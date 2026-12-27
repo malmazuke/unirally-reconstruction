@@ -355,6 +355,7 @@
   "label": "sub_808587",
   "native": [
    "src/core/audio_cpu_interrupt.cpp:save_interrupt_caller",
+   "src/core/first_race_start.cpp:race_setup_tail",
    "src/core/name_check.cpp:nmi_clocks"
   ],
   "source_records": [
@@ -363,6 +364,7 @@
    "docs/research/R-0075-title-menu-audio.md",
    "docs/research/R-0114-sound-processor-timing.md",
    "docs/research/R-0119-save-image-remainder-2.md",
+   "docs/research/R-0120-first-race-start.md",
    "tasks/M1-01.md",
    "tasks/SAVE-IMAGE-REMAINDER-2.md",
    "tasks/SOUND-PROCESSOR-TIMING-REMAINDER.md"
@@ -3109,7 +3111,8 @@
    "src/core/rider_menu.cpp:rider_menu_entry_frame"
   ],
   "source_records": [
-   "docs/research/R-0119-save-image-remainder-2.md"
+   "docs/research/R-0119-save-image-remainder-2.md",
+   "tasks/SAVE-IMAGE-REMAINDER-2.md"
   ]
  },
  {
@@ -3128,6 +3131,7 @@
   "source_records": [
    "docs/research/R-0097-menu-input.md",
    "docs/research/R-0119-save-image-remainder-2.md",
+   "tasks/NEXT_SESSION.md",
    "tasks/SAVE-IMAGE-REMAINDER-2.md"
   ]
  },
@@ -6711,6 +6715,7 @@
    "docs/research/R-0095-two-human-stunts.md",
    "docs/research/R-0097-menu-input.md",
    "docs/research/R-0119-save-image-remainder-2.md",
+   "tasks/NEXT_SESSION.md",
    "tasks/SAVE-IMAGE-REMAINDER-2.md"
   ]
  },
@@ -12717,6 +12722,7 @@
   "source_records": [
    "docs/research/R-0117-save-image-remainder.md",
    "docs/research/R-0119-save-image-remainder-2.md",
+   "tasks/NEXT_SESSION.md",
    "tasks/SAVE-IMAGE-REMAINDER-2.md"
   ]
  },
@@ -21992,6 +21998,7 @@
    "docs/research/R-0077-one-player-audio.md",
    "docs/research/R-0102-menu-frame-overruns.md",
    "docs/research/R-0115-cpu-cycle-timing.md",
+   "docs/research/R-0120-first-race-start.md",
    "tasks/PODIUM-RETURN-TIMING.md"
   ]
  },
@@ -32233,8 +32240,12 @@
   "class": "observed",
   "comment": "routine start",
   "label": "sub_83CBF2",
+  "native": [
+   "src/core/first_race_start.cpp:race_setup_tail"
+  ],
   "source_records": [
    "docs/research/R-0119-save-image-remainder-2.md",
+   "docs/research/R-0120-first-race-start.md",
    "tasks/AUDIO-ONE-PLAYER.md",
    "tasks/SAVE-IMAGE-REMAINDER-2.md"
   ]

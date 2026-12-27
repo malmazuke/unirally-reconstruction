@@ -250,6 +250,15 @@ public:
   std::uint32_t race_initialization_frame() const {
     return unirally::race_initialization_frame(state_);
   }
+  // The sound load cues' timing of the race now loading.
+  RaceSoundLoadTiming race_sound_load_timing() const {
+    return unirally::race_sound_load_timing(state_);
+  }
+  // The race now loading starts `frames` later than the measured table's
+  // (R-0120).
+  void shift_race_start(std::int32_t frames) {
+    state_.race_start_shift = frames;
+  }
   // The song counter value the race now loading plays (R-0077).
   std::uint8_t race_song() const { return state_.race_song; }
   std::span<const std::uint8_t> rider_names() const { return state_.records.rider_names; }

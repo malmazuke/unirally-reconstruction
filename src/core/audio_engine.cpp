@@ -40,7 +40,7 @@ bool NativeAudioEngine::yield_due(std::uint64_t ticks) const {
     return ticks * cpu_frequency >= cpu_completed_ * smp_frequency;
 }
 bool NativeAudioEngine::advance_clock(std::uint64_t ticks) {
-    dsp_.advance_to(((ticks + 63) / 64) * 32);
+    if (sample_output_) dsp_.advance_to(((ticks + 63) / 64) * 32);
     constexpr std::uint64_t force_lead = 768ULL * 24 * 24000000;
     return ticks * cpu_frequency > cpu_completed_ * smp_frequency + force_lead;
 }
@@ -56,11 +56,11 @@ void NativeAudioEngine::write_port(std::uint64_t ticks, std::uint8_t port, std::
     emit('P', ticks, port, value);
 }
 void NativeAudioEngine::write_ram(std::uint64_t ticks, std::uint16_t address, std::uint8_t value) {
-    dsp_.write_ram(ticks, address, value);
+    if (sample_output_) dsp_.write_ram(ticks, address, value);
     emit('N', ticks, address, value);
 }
 void NativeAudioEngine::write_dsp(std::uint64_t ticks, std::uint8_t reg, std::uint8_t value) {
-    dsp_.write_register(ticks, reg, value);
+    if (sample_output_) dsp_.write_register(ticks, reg, value);
     emit('D', ticks, reg, value);
 }
 void NativeAudioEngine::clear_ports(std::uint64_t ticks, std::uint8_t port) {

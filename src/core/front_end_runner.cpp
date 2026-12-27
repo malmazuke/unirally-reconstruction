@@ -23,6 +23,7 @@
 // image at any frame can be compared with a capture's (SAVE-IMAGE-EXACT, R-0111).
 #include "cartridge_ram.hpp"
 #include "content_pack.hpp"
+#include "first_race_start.hpp"
 #include "front_end.hpp"
 #include "lab_outputs.hpp"
 #include "presentation.hpp"
@@ -268,6 +269,13 @@ std::map<std::uint32_t, unirally::FrontEndPads> read_inputs(const std::filesyste
     return rows;
 }
 
+// The pads a script holds on `frame`: released where it has no row.
+unirally::FrontEndPads pads_at(const std::map<std::uint32_t, unirally::FrontEndPads>& inputs,
+                               std::uint32_t frame) {
+    const auto row = inputs.find(frame);
+    return row == inputs.end() ? unirally::FrontEndPads{} : row->second;
+}
+
 // The one way an output file's bytes are written; a digest is of what it writes too.
 void write_bytes(std::ostream& out, std::span<const std::uint8_t> bytes) {
     out.write(reinterpret_cast<const char*>(bytes.data()),
@@ -312,20 +320,27 @@ void emit_picture(const Options& options, std::uint32_t frame, const unirally::R
     if (picture_digest_wanted(options, frame)) write_digest(options, frame, 'P', file);
 }
 
+// The saved cartridge RAM image power-on finds, if the run has one.
+std::optional<unirally::CartridgeImage> saved_cartridge(const Options& options) {
+    if (options.cartridge_in.empty()) return {};
+    std::ifstream in(options.cartridge_in, std::ios::binary);
+    if (!in)
+        throw std::runtime_error("cannot read --cartridge-in " + options.cartridge_in.string());
+    const std::vector<char> bytes((std::istreambuf_iterator<char>(in)),
+                                  std::istreambuf_iterator<char>());
+    unirally::CartridgeImage image{};
+    if (bytes.size() != image.size())
+        throw std::runtime_error("--cartridge-in is not a cartridge RAM image");
+    std::copy(bytes.begin(), bytes.end(), image.begin());
+    return image;
+}
+
 // Power-on, with the cartridge RAM `--cartridge-in` gives (SAVE-FILES), or the reference core's
 // all `$FF`.
 unirally::FrontEndState start_state(const Options& options) {
     auto state = unirally::start_front_end();
-    if (options.cartridge_in.empty()) {
-        unirally::insert_cartridge(state, unirally::power_on_cartridge());
-        return state;
-    }
-    std::ifstream in(options.cartridge_in, std::ios::binary);
-    if (!in)
-        throw std::runtime_error("cannot read --cartridge-in " + options.cartridge_in.string());
-    const std::vector<std::uint8_t> image((std::istreambuf_iterator<char>(in)),
-                                          std::istreambuf_iterator<char>());
-    unirally::insert_cartridge(state, image);
+    const auto saved = saved_cartridge(options);
+    unirally::insert_cartridge(state, saved ? *saved : unirally::power_on_cartridge());
     return state;
 }
 
@@ -488,6 +503,50 @@ std::string start_race(RaceBetweenMenus& race, const unirally::ClassicContentPac
     race.initialization_frame = initialization != 0 ? initialization : race.loading_initialization;
     return {};
 }
+
+// The capture's initialization frame for the run's race number `race`, 0 if none was given.
+std::uint32_t given_initialization(const Options& options, std::size_t race) {
+    return race < options.race_initializations.size() ? options.race_initializations[race] : 0;
+}
+
+// What the front end has done since power-on, for the start of the first race
+// (first_race_start.hpp), until a frame loads a sound program.
+class SoundHistory {
+public:
+    void add(unirally::FrontEndPads pads, const unirally::AudioCueList& cues) {
+        if (ended_) return;
+        frames_.push_back({{pads.one, pads.two}, cues});
+        ended_ = unirally::session_load(cues) != nullptr;
+    }
+    // The front end has just chosen a race: moves its start off the measured table if it is the first
+    // race after power-on, unless a capture's start is `given` or the pack has no sound for it.
+    void start_race(const Options& options, const unirally::ClassicContentPack& pack,
+                    unirally::FrontEndState& front_end, std::uint32_t given) {
+        if (!ended_ && given == 0 && front_end.mode != unirally::FrontEndMode::demo)
+            front_end.race_start_shift = first_race_shift(options, pack, front_end);
+        ended_ = true; // no later race is the first
+    }
+
+private:
+    std::int32_t first_race_shift(const Options& options, const unirally::ClassicContentPack& pack,
+                                  const unirally::FrontEndState& front_end) const {
+        const auto initialization = unirally::race_initialization_frame(front_end);
+        if (initialization == 0 || !unirally::has_race_sound(pack)) return 0;
+        const auto timing = unirally::race_sound_load_timing(front_end);
+        auto frames = frames_;
+        while (frames.size() < initialization && !unirally::session_load(frames.back().cues))
+            frames.push_back({{},
+                              unirally::race_sound::loading(
+                                  initialization - static_cast<std::uint32_t>(frames.size()),
+                                  timing, front_end.tour_menu.track, front_end.race_song)});
+        const auto end = unirally::first_race_session_end(unirally::title_menu_audio_content(pack),
+                                                          saved_cartridge(options), frames);
+        return end ? unirally::first_race_start_shift(*end, initialization) : 0;
+    }
+
+    std::vector<unirally::FrontEndSoundFrame> frames_;
+    bool ended_ = false;
+};
 
 // One front-end frame, first marking a capture's idle-demo title that loaded a frame sooner
 // (`--short-demo-title`, R-0087).
@@ -783,7 +842,7 @@ void write_loading_frame(const Options& options, const unirally::FrontEndState& 
                          const RaceBetweenMenus& race, std::uint32_t frame,
                          SoundCueLog& sound_cues) {
     const unirally::ClassicRaceTrack track{state.tour_menu.track};
-    auto timing = unirally::race_sound_load_timing(track, state.race_song);
+    auto timing = unirally::race_sound_load_timing(state);
     // A given initialization frame (a capture's) changes the session's upload, not its request:
     // the upload's length varies with the sound processor's state (R-0077).
     if (timing.upload_frames && race.loading_initialization)
@@ -831,16 +890,15 @@ int main(int argc, char** argv) try {
     std::size_t races = 0, resets = 0;
     SoundCueLog sound_cues(options.sound_cues);
     CartridgeTrace cartridge_trace(options.cartridge_trace);
+    SoundHistory sound_history;
     for (std::uint32_t frame = 0; frame < options.frames; ++frame) {
         for (const auto& [after, offset, byte] : options.record_writes)
             if (frame == after + 1) set_record_byte(state.records, offset, byte);
-        const auto row = inputs.find(frame);
-        const auto pads = row == inputs.end() ? unirally::FrontEndPads{} : row->second;
+        const auto pads = pads_at(inputs, frame);
         if (state.screen == unirally::FrontEndScreen::race) {
-            const auto given = races < options.race_initializations.size()
-                                 ? options.race_initializations[races]
-                                 : 0;
+            const auto given = given_initialization(options, races);
             if (!race.content) {
+                sound_history.start_race(options, pack, state, given);
                 if (const auto why = start_race(race, pack, state, given); !why.empty()) {
                     std::cout << "race " << unsigned(state.tour_menu.track) << " not run: " << why
                               << '\n';
@@ -874,6 +932,7 @@ int main(int argc, char** argv) try {
         } else {
             update_front_end(options, state, content, pads);
             sound_cues.write(frame, state.sound_cues);
+            sound_history.add(pads, state.sound_cues);
             const bool reset = state.after_soft_reset && state.boot_start + 1 == state.frame;
             if (reset && resets < options.reset_upload_delays.size())
                 state.reset_upload_delay = options.reset_upload_delays[resets];

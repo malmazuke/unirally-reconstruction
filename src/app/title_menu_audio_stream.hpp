@@ -34,6 +34,10 @@ public:
     std::uint64_t navigation_count() const { return navigation_count_.load(); }
     std::uint64_t restart_count() const { return restart_count_.load(); }
     std::uint64_t cued_frames() const { return cued_frames_.load(); }
+    // The clock the first race's sound session ended at (`first_race_start.hpp`), waiting for the
+    // producer to pass it: for a race whose load cue has been submitted. None when another session
+    // came first or production has stopped.
+    std::optional<std::uint64_t> first_race_session_end();
     bool cued_stopped() const { return cued_stopped_.load(); }
 
 private:
@@ -49,6 +53,10 @@ private:
     };
     std::vector<FrameInput> frames_;
     bool stopping_ = false;
+    bool first_session_passed_ = false; // under input_mutex_, as the clock it may leave
+    std::optional<std::uint64_t> first_race_session_end_;
+    std::condition_variable first_session_;
+    bool menus_left_ = false; // the producer thread's own
     std::exception_ptr failure_;
     std::atomic<std::uint64_t> navigation_count_{0}, restart_count_{0}, cued_frames_{0};
     std::atomic<bool> cued_stopped_{false};
@@ -58,5 +66,6 @@ private:
     AudioCpuMenuAction run_menu();
     void run_hunter();
     void run_cued();
+    void pass_first_session(std::optional<std::uint64_t> race_end);
 };
 } // namespace unirally::app
