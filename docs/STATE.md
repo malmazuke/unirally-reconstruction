@@ -27,6 +27,20 @@ Recorded limits:
 
 [GATES-AGAINST-MAIN](../tasks/GATES-AGAINST-MAIN.md) holds the detail.
 
+**27 December 2026: SAVE-IMAGE-REMAINDER-3 is accepted in part (tier 1, #108) and integrated by merge
+commit.** [R-0120](research/R-0120-first-race-start.md) moves the first race after power-on to the frame the original starts it on:
+- **The rule:** the start follows the end of the race's sound upload, which depends on the running
+  sound driver's state. Native asks its own sound model for this one race (D-0010's amendment): the
+  app through its audio thread, `front_end_runner` by a silent replay of the menus.
+- **Measured:** 527 of 527 corpus starts (484 before), and 488 of 498 other captured timings (412 by
+  the table). The review's 255 withheld timings: 254 (248 before).
+- **Open:** later races and `--no-audio` keep R-0077's table (right on 157 of 160 later races). The
+  league continue screen a frame late is explained and left: native's podium sessions are 12,000 to
+  56,000 clocks off, and the effect turns on about 1,300.
+- **Found:** the app stops when a 2P or VS race starts on most race tracks, queued as
+  [APP-SPLIT-RACE-REDRAW](../tasks/APP-SPLIT-RACE-REDRAW.md). The gate runner carries on when its build of main fails
+  ([the task record](../tasks/SAVE-IMAGE-REMAINDER-3.md) has the case).
+
 **13 November 2026: SAVE-IMAGE-REMAINDER-2 is accepted in part (tier 1, #107) and integrated by merge
 commit.** [R-0119](research/R-0119-save-image-remainder-2.md) settles three of the five differences R-0117 left in the saved
 image:

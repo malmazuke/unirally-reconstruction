@@ -2,7 +2,7 @@
 
 ## Assignment
 
-- Status: **in review**, claimed 26 December 2026 21:21 UTC on main `487c6437`, on the user's instruction
+- Status: **accepted in part** (tier 1, #108) 27 December 2026; claimed 26 December 2026 21:21 UTC on main `487c6437`, on the user's instruction
   ("Start it"). Queued 13 November 2026 by [SAVE-IMAGE-REMAINDER-2](SAVE-IMAGE-REMAINDER-2.md)
   ([R-0119](../docs/research/R-0119-save-image-remainder-2.md), items 4 and 5). Claude Code desktop
   app, Claude Opus 5.6 (`claude-opus-5-6`): the primary captures, implements and integrates; a fresh
@@ -103,4 +103,24 @@ is on the PR. On 255 withheld timings native equals the original on 254 (main: 2
 
 - Evidence and tools: main `local/evidence/save-image-remainder-3/`; the pre-merge steps are in its
   `checks.list`.
-- Left: review, gates, PR, merge.
+- Next: [APP-SPLIT-RACE-REDRAW](APP-SPLIT-RACE-REDRAW.md).
+
+## Closeout (coordinator)
+
+- Review round 2 (same reviewer, 13 min, head `dbcf4536`): accept, all four findings closed, each
+  confirmed by a mutation or a rerun. [The report](https://github.com/malmazuke/unirally-reconstruction/pull/108#pullrequestreview-6518190591)
+  notes one optional case not added: a unit test at a shift of 3 frames, to pin the bound itself.
+- Gates (D-0012) on `dbcf4536`, TMPDIR `/private/tmp/sir3g`:
+  - A first run is void. `build-base` failed in its first second, because Xcode had moved from 26.1.1
+    to 27.0.0 and `.worktrees/gates-base` was still configured for the removed compiler. The runner
+    went on for about four hours without main's binaries. None of its results is used.
+    `cmake --fresh` on that tree's three presets fixed it.
+  - `gates-1` (4 h 45 min): `status=passed`. 105 steps same-as-main, 20 passed, 105 against the
+    original, 15 skipped; the three task checks PASS. The replay's 142 differing cases are all in the
+    previous task's own check slots; no step that reads them changed.
+  - **Limit found:** the gate runner should stop when `build-base` fails.
+- CI on `dbcf4536`: Ubuntu and macOS pass. The macOS job's first attempt got no runner and was rerun.
+- **Accepted in part:** item 1 is done for the first race; item 2 is explained and left.
+- Time: claim 21:21 UTC on 26 December, gates finished by 09:18 UTC on 27 December: about 12 h, over
+  D-0013's 6 hours. The void gate run took about 4 h of it and the second 4 h 45 min.
+- At merge, SAVE-IMAGE-REMAINDER's `check_race_starts.sh` stays failing by design (Checks, above).
