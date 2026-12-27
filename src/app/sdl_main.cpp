@@ -919,8 +919,7 @@ int main(int argc, char **argv) try {
           first_race_loading = false;
           if (const auto end = native_audio->first_race_session_end()) {
             const auto shift =
-                static_cast<std::int32_t>(unirally::race_first_update(*end)) -
-                static_cast<std::int32_t>(race_start_update + 1U);
+                unirally::first_race_start_shift(*end, race_start_update);
             waiting_front_end->shift_race_start(shift);
             race_loading_remaining += static_cast<std::uint32_t>(shift);
             race_start_update += static_cast<std::uint32_t>(shift);

@@ -51,7 +51,7 @@ own timer grid. A track whose end lies near a frame's end starts on either of tw
 
 `orig-holdout`, `orig-modes` and `orig-options` were captured after the rule and its constant were
 chosen. The model's session end is within 6,700 clocks of the original's on 459 timings and
-about a whole timer period (71,000-80,000) away on 39, where the anchored request falls on the other
+about a whole timer period (69,000-80,000) away on 39, where the anchored request falls on the other
 side of a pulse. Four of the ten misses are of the second kind.
 
 ### Later races [C, N]
@@ -71,7 +71,11 @@ right on 157 and the model on 153, with ends up to 66,000 clocks off. They keep 
   sound's order; a race after either keeps the table.
 
 **The app equals the runner** on the cue log, the race and one-player timelines and every picture's
-digest, on 28 timings, 12 of them off the table (`check_app_starts.sh`).
+digest, on 31 runs, 13 of them off the table (`check_app_starts.sh`). Two go on through a quit and a
+second race, and one holds Up with Down in the main menu, which a pad's rocker cannot report.
+
+**Review 1's withheld captures** (`review-1/`): 255 other timings, 180 of them from saved images with
+another song counter. 254 start on the original's frame, against 248 by the table.
 
 ## Item 2: the league's continue screen a frame late [C, L]
 

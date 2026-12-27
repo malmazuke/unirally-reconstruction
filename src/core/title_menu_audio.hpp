@@ -89,6 +89,14 @@ constexpr std::uint32_t title_menu_audio_frame(std::uint64_t cpu_ticks) {
     return static_cast<std::uint32_t>(
         (cpu_ticks - title_menu_audio_first_frame) / title_menu_audio_frame_clocks + 1);
 }
+// A pad's rocker D-pad cannot report opposing directions: neither of a pair held together counts.
+constexpr std::uint16_t rocker_pad_word(std::uint16_t word) {
+    constexpr std::uint16_t up_and_down = 0x0c00, left_and_right = 0x0300;
+    if ((word & up_and_down) == up_and_down) word = static_cast<std::uint16_t>(word & ~up_and_down);
+    if ((word & left_and_right) == left_and_right)
+        word = static_cast<std::uint16_t>(word & ~left_and_right);
+    return word;
+}
 // Semantic call boundaries own all continuation state. Controller words are
 // external future input; identified content stays immutable outside the state.
 class NativeTitleMenuAudio {

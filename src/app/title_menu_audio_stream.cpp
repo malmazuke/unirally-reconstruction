@@ -30,10 +30,7 @@ void TitleMenuAudioStream::submit_frame(std::uint32_t frame, std::array<std::uin
         if (frame != frames_.size())
             throw std::invalid_argument("audio controller frames must be consecutive");
         // Same physical rocker policy as the original pad and native frontend.
-        for (auto& word : words) {
-            if ((word & 0x0c00) == 0x0c00) word &= 0xf3ff;
-            if ((word & 0x0300) == 0x0300) word &= 0xfcff;
-        }
+        for (auto& word : words) word = rocker_pad_word(word);
         frames_.push_back({words, std::move(cues), stop});
     }
     available_.notify_all();

@@ -20,6 +20,12 @@ namespace unirally {
 // The frame of the race's first update, from the CPU clock its session's last poll ends at.
 std::uint32_t race_first_update(std::uint64_t session_end);
 
+// How many frames later than the measured table a race starts, when the table initializes it on
+// `measured_initialization` (its first update is the next frame). 0 for an end that belongs to no
+// such start.
+std::int32_t first_race_start_shift(std::uint64_t session_end,
+                                    std::uint32_t measured_initialization);
+
 // What the front end did on each frame from power-on: the pads it read and the sound work it
 // reported.
 struct FrontEndSoundFrame {

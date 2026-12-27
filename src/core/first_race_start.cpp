@@ -1,6 +1,7 @@
 #include "first_race_start.hpp"
 
 #include <algorithm>
+#include <cstdlib>
 
 namespace unirally {
 namespace {
@@ -9,6 +10,10 @@ namespace {
 // about 380 of them, less than the model's own error.
 constexpr std::uint64_t race_setup_tail = 5554;
 
+// A start the model puts further than this from the measured one is not a session's jitter: every
+// timing measured is within 1 frame.
+constexpr std::int32_t largest_start_shift = 2;
+
 class RecordedPads final : public AudioControllerSource {
 public:
     explicit RecordedPads(std::span<const FrontEndSoundFrame> frames) : frames_(frames) {}
@@ -16,7 +21,8 @@ public:
     // does not look at them.
     std::uint16_t controller_word(std::uint64_t cpu_ticks, unsigned port) override {
         const auto frame = cpu_ticks / title_menu_audio_frame_clocks + 1;
-        return frame < frames_.size() ? frames_[frame].pads.at(port) : std::uint16_t{0};
+        return frame < frames_.size() ? rocker_pad_word(frames_[frame].pads.at(port))
+                                      : std::uint16_t{0};
     }
 
 private:
@@ -37,6 +43,13 @@ AudioCpuMenuAction leave_main_menu(NativeTitleMenuAudio& audio) {
 std::uint32_t race_first_update(std::uint64_t session_end) {
     // The setup's tail ends in some frame; the race's first update is the next one.
     return title_menu_audio_frame(session_end + race_setup_tail) + 1;
+}
+
+std::int32_t first_race_start_shift(std::uint64_t session_end,
+                                    std::uint32_t measured_initialization) {
+    const auto shift = static_cast<std::int32_t>(race_first_update(session_end))
+                     - static_cast<std::int32_t>(measured_initialization + 1U);
+    return std::abs(shift) <= largest_start_shift ? shift : 0;
 }
 
 const AudioCue* session_load(std::span<const AudioCue> cues) {

@@ -80,10 +80,24 @@ native model, or a recorded decision why not.
 
 - `ctest` on lab-debug: 41 of 41. clang-tidy: no finding in the changed `src/core` files. GCC 13.3
   with CI's warnings, plain and sanitized: the changed sources compile (`gcc.out` lists them).
-- `check_first_starts.sh`, `check_app_starts.sh`: PASS. SAVE-IMAGE-REMAINDER-2's `check_image.sh`:
+- `check_first_starts.sh`, `check_app_starts.sh` (31 runs): PASS. SAVE-IMAGE-REMAINDER-2's `check_image.sh`:
   PASS, unchanged (its runs are given the captures' starts).
 - SAVE-IMAGE-REMAINDER's `check_race_starts.sh` pins the table's 43 misses, so it now fails by
   design. `check_first_starts.sh` replaces it.
+
+## Review
+
+**Round 1** (fresh Claude Opus 5.6 subagent, 51 min, head `e4c85c62`): accept, four findings, none
+blocking. [The report](https://github.com/malmazuke/unirally-reconstruction/pull/108#pullrequestreview-6518038494)
+is on the PR. On 255 withheld timings native equals the original on 254 (main: 248).
+
+1. The app check could not see a lost `shift_race_start`. **Fixed:** two runs go on through a quit
+   and a second race.
+2. The runner's replay did not drop opposing directions. **Fixed:** `rocker_pad_word`, shared with
+   the app's audio stream; the reviewer's Up+Down case is in the app check.
+3. The app had no bound on the shift. **Fixed:** `first_race_start_shift`, shared by both programs,
+   ignores one of more than 2 frames.
+4. A range in R-0120. **Fixed.**
 
 ## Handoff
 

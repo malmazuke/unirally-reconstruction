@@ -591,6 +591,16 @@ void first_race_start_tests() {
   require(unirally::race_first_update(next_frame - 2256) == 1392);
   require(unirally::race_first_update(next_frame - 20000) == 1391);
 
+  require(unirally::first_race_start_shift(next_frame - 2256, 1390) == 1);
+  require(unirally::first_race_start_shift(next_frame - 20000, 1390) == 0);
+  require(unirally::first_race_start_shift(next_frame - 20000, 1391) == -1);
+  // An end nowhere near the measured start leaves the start alone.
+  require(unirally::first_race_start_shift(next_frame, 1300) == 0);
+  // Up with Down, or Left with Right, is no direction; other buttons stay.
+  static_assert(unirally::rocker_pad_word(0x1c00) == 0x1000);
+  static_assert(unirally::rocker_pad_word(0x8300) == 0x8000);
+  static_assert(unirally::rocker_pad_word(0x0900) == 0x0900);
+
   unirally::AudioCueList cues;
   require(unirally::session_load(cues) == nullptr);
   unirally::AudioCue load{};

@@ -541,9 +541,7 @@ private:
                                   timing, front_end.tour_menu.track, front_end.race_song)});
         const auto end = unirally::first_race_session_end(unirally::title_menu_audio_content(pack),
                                                           saved_cartridge(options), frames);
-        if (!end) return 0;
-        return static_cast<std::int32_t>(unirally::race_first_update(*end))
-             - static_cast<std::int32_t>(initialization + 1U);
+        return end ? unirally::first_race_start_shift(*end, initialization) : 0;
     }
 
     std::vector<unirally::FrontEndSoundFrame> frames_;
